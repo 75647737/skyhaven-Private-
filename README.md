@@ -13,6 +13,7 @@ An original 3D animated family series by **Skytrade Aviation**. Ace Sterling goe
 | `characters/2d/` | The original 2D model sheet and rig (reference for looks and colours). |
 | `characters/3d-web/` | The first three.js 3D test (superseded by Blender, kept for reference). |
 | `episodes/pilot-2d-the-call/` | The early 2D pilot "The Call" with its ElevenLabs voice lines, mix and render. The story has since been re-planned: Episode 1 is now "The Dream" (see the blueprint). |
+| `tools/stream/` | Skyhaven TV: plays Skyhaven programmes on the World Desk stream on a TV-style schedule (see its README). |
 | `tools/` | Small helpers (audio synthesis for sound effects). |
 | `fonts/` | Montserrat and Cormorant Garamond (SIL Open Font License). |
 

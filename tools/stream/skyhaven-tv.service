@@ -1,0 +1,22 @@
+[Unit]
+Description=Skyhaven TV: runs the stream like a TV channel (World Desk + Skyhaven programmes; it has no stream keys)
+After=network-online.target
+Before=world-desk-video.service
+StartLimitIntervalSec=0
+
+[Service]
+User=skystream
+Group=skystream
+WorkingDirectory=/opt/skyhaven-tv/tools/stream
+ExecStart=/usr/bin/python3 -B /opt/skyhaven-tv/tools/stream/channel.py run
+Environment=PYTHONUNBUFFERED=1
+Environment=SKYHAVEN_TV_SCHEDULE=/opt/skyhaven-tv/tools/stream/schedule.json
+Environment=SKYHAVEN_TV_STATE=/var/lib/skyhaven-tv
+Environment=SKYHAVEN_TV_AUDIO_RATE=48000
+StateDirectory=skyhaven-tv
+Restart=always
+RestartSec=2
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

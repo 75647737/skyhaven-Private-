@@ -9,3 +9,4 @@ renders/**/*.jpg
 __pycache__/
 .DS_Store
 Thumbs.db
+tools/stream/media/
