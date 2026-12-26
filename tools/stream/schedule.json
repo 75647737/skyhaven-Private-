@@ -2,19 +2,63 @@
   "timezone": "Africa/Nairobi",
   "media": "/opt/skyhaven-tv/media",
   "programmes": {
+    "skyhaven-ep1": {
+      "title": "Skyhaven: The Dream (Episode 1, Morning)",
+      "items": [
+        "ident.ts",
+        "upnext-ep1.ts",
+        "ep1-act2-morning.ts",
+        "endcard.ts",
+        "back-to-desk.ts"
+      ]
+    },
     "skyhaven": {
       "title": "Skyhaven: The Call",
-      "items": ["ident.ts", "upnext-skyhaven.ts", "the-call.ts", "endcard.ts", "back-to-desk.ts"]
+      "items": [
+        "ident.ts",
+        "upnext-skyhaven.ts",
+        "the-call.ts",
+        "endcard.ts",
+        "back-to-desk.ts"
+      ]
     },
     "skyhaven-first-look": {
       "title": "Skyhaven: First Look",
-      "items": ["ident.ts", "coming-soon.ts", "look-breakfast.ts", "look-family-walk.ts", "look-greeting-walk.ts",
-                "look-drive-airport.ts", "look-drive-rules.ts", "look-airport-gateway.ts", "look-airport-runways.ts",
-                "endcard.ts", "back-to-desk.ts"]
+      "items": [
+        "ident.ts",
+        "coming-soon.ts",
+        "look-breakfast.ts",
+        "look-family-walk.ts",
+        "look-greeting-walk.ts",
+        "look-drive-airport.ts",
+        "look-drive-rules.ts",
+        "look-airport-gateway.ts",
+        "look-airport-runways.ts",
+        "endcard.ts",
+        "back-to-desk.ts"
+      ]
     }
   },
   "slots": [
-    {"days": "daily", "at": ["08:00", "12:00", "16:00", "20:00"], "programme": "skyhaven"},
-    {"days": "daily", "at": ["10:00", "14:00", "18:00", "22:00"], "programme": "skyhaven-first-look"}
+    {
+      "days": "daily",
+      "at": [
+        "08:00",
+        "12:00",
+        "16:00",
+        "20:00"
+      ],
+      "programme": "skyhaven-ep1"
+    },
+    {
+      "days": "daily",
+      "at": [
+        "10:00",
+        "14:00",
+        "18:00",
+        "22:00"
+      ],
+      "programme": "skyhaven-first-look"
+    }
   ]
 }
