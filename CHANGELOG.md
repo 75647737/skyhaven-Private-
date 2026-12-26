@@ -56,4 +56,5 @@
 - Ace Sterling rebuilt as a realistic human avatar with MPFB2 and CC0 MakeHuman assets: `blender/characters/ace_v005.blend` (rigged, 93 face shape keys incl. blinks, brows and visemes; textures packed). Build script `tools/blender/build_ace.py`, model sheet `characters/3d/ace_v005_model_sheet.jpg`. Notes and licences in `blender/characters/README.md`.
 
 ## 2026-11-21
+- Modal render: GPU worker uses `BLENDER_EEVEE` (the Blender 5.x name; `BLENDER_EEVEE_NEXT` broke the PNG and preview settings), renders stop if the settings script fails, new `--engine cycles` for Cycles on the GPU (OptiX, then CUDA), 120-frame chunks on the GPU.
 - Repository created: blueprint, folder layout, Git LFS for .blend, 2D model sheet and rig, three.js 3D test, 2D pilot "The Call" with voices.
