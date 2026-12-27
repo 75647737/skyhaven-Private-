@@ -5,7 +5,7 @@
   prepare.py check FILE.ts                says whether a file matches the stream format
 
 Stream format (must match station.py's encode()): 1280x720, 24 fps, H.264 3000k with a keyframe every 2 s,
-AAC 160k stereo at RATE (default 48000; set SKYHAVEN_TV_AUDIO_RATE to the World Desk music's sample rate), MPEG-TS. Sound is evened out to -16 LUFS so programmes are as loud as each other.
+AAC 160k stereo at RATE (default 48000; set SKYHAVEN_TV_AUDIO_RATE to the World Desk music's sample rate), MPEG-TS. Sound gets one fixed volume change towards -16 LUFS (never a live loudness filter, which pumps voices), so programmes are about as loud as each other and keep their mix.
 Needs ffmpeg. Fonts come from the repo's fonts/ folder.
 """
 import json
@@ -40,9 +40,31 @@ def has_audio(path):
     return bool(out.strip())
 
 
+def steady_gain(src, target=-16.0, peak_limit=-1.5):
+    """One fixed volume change (dB) for the whole file: brings it towards -16 LUFS without letting its loudest peak pass
+    -1.5 dBTP. A fixed gain keeps the mix exactly as made; a live loudness filter pumps voices up and down."""
+    err = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", src, "-map", "0:a:0", "-af", "ebur128=peak=true",
+                          "-f", "null", "-"], capture_output=True, text=True).stderr
+    summary = err[err.rfind("Summary:"):]
+    loud = peak = None
+    for line in summary.splitlines():
+        line = line.strip()
+        if line.startswith("I:"):
+            loud = float(line.split()[1])
+        elif line.startswith("Peak:"):
+            peak = float(line.split()[1])
+    if loud is None or loud < -70:
+        return 0.0
+    gain = target - loud
+    if peak is not None:
+        gain = min(gain, peak_limit - peak)
+    return round(gain, 2)
+
+
 def video(src, out):
     if has_audio(src):
-        inputs, amap = ["-i", src], ["-map", "0:a:0", "-af", f"loudnorm=I=-16:TP=-1.5:LRA=11,aresample={RATE}"]
+        gain = steady_gain(src)
+        inputs, amap = ["-i", src], ["-map", "0:a:0", "-af", f"volume={gain}dB,aresample={RATE}"]
     else:
         inputs = ["-i", src, "-f", "lavfi", "-i", f"anullsrc=r={RATE}:cl=stereo"]
         amap = ["-map", "1:a:0", "-shortest"]
