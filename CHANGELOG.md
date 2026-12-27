@@ -2,6 +2,7 @@
 
 ## 2026-12-27
 - Skyhaven TV: episode sound is no longer squashed. `prepare.py` used a one-pass loudness filter that pumped voices up and down by up to 22 dB; it now applies one fixed volume change, keeping the mix as made. Rebuild `the-call.ts`, `look-breakfast.ts` and `ep1-act2-morning.ts`.
+- Skyhaven TV: episode sound that is already AAC-LC 48 kHz stereo is now copied untouched instead of re-compressed at 160k, which made voices sound garbled. Tested: the prepared Episode 1 decodes to the same sound as the export, frame for frame.
 
 ## 2026-12-26
 - Skyhaven TV (`tools/stream/`): runs the World Desk stream like a TV channel, cutting to Skyhaven programmes (ident, episode, end card) at scheduled times. Adds a SemiBold Montserrat instance (`fonts/Montserrat-SemiBold.ttf`, OFL) for the channel cards.

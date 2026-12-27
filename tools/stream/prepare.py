@@ -5,7 +5,7 @@
   prepare.py check FILE.ts                says whether a file matches the stream format
 
 Stream format (must match station.py's encode()): 1280x720, 24 fps, H.264 3000k with a keyframe every 2 s,
-AAC 160k stereo at RATE (default 48000; set SKYHAVEN_TV_AUDIO_RATE to the World Desk music's sample rate), MPEG-TS. Sound gets one fixed volume change towards -16 LUFS (never a live loudness filter, which pumps voices), so programmes are about as loud as each other and keep their mix.
+AAC 160k stereo at RATE (default 48000; set SKYHAVEN_TV_AUDIO_RATE to the World Desk music's sample rate), MPEG-TS. Sound that is already AAC-LC at RATE in stereo is copied untouched (every re-compression makes voices more garbled); other sound gets one fixed volume change towards -16 LUFS and is encoded at 192k.
 Needs ffmpeg. Fonts come from the repo's fonts/ folder.
 """
 import json
@@ -61,14 +61,27 @@ def steady_gain(src, target=-16.0, peak_limit=-1.5):
     return round(gain, 2)
 
 
+def audio_format(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+                          "stream=codec_name,profile,sample_rate,channels", "-of", "csv=p=0", path],
+                         capture_output=True, text=True).stdout.strip()
+    return out.split(",") if out else []
+
+
 def video(src, out):
-    if has_audio(src):
+    """Every time sound is compressed again, voices lose detail and start to sound garbled. So sound that is already
+    AAC-LC at the stream's rate in stereo is copied untouched; only other sound is re-encoded (at 192k, one fixed gain)."""
+    fmt = audio_format(src)
+    if fmt[:4] == ["aac", "LC", str(RATE), "2"]:
+        inputs, amap, acodec = ["-i", src], ["-map", "0:a:0"], ["-c:a", "copy"]
+    elif fmt:
         gain = steady_gain(src)
         inputs, amap = ["-i", src], ["-map", "0:a:0", "-af", f"volume={gain}dB,aresample={RATE}"]
+        acodec = AUDIO[:2] + ["-b:a", "192k"] + AUDIO[4:]
     else:
         inputs = ["-i", src, "-f", "lavfi", "-i", f"anullsrc=r={RATE}:cl=stereo"]
-        amap = ["-map", "1:a:0", "-shortest"]
-    run(["ffmpeg", "-nostdin", "-v", "error", "-y", *inputs, "-map", "0:v:0", "-vf", FIT, *amap, *VIDEO, *AUDIO, *TS, out])
+        amap, acodec = ["-map", "1:a:0", "-shortest"], AUDIO
+    run(["ffmpeg", "-nostdin", "-v", "error", "-y", *inputs, "-map", "0:v:0", "-vf", FIT, *amap, *VIDEO, *acodec, *TS, out])
 
 
 def esc(text):
